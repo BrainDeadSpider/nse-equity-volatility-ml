@@ -1,0 +1,306 @@
+{
+  "panel_meta": {
+    "raw_rows": 1439710,
+    "raw_unique_symbols": 1711,
+    "valid_date_rows": 1439710,
+    "after_dedup_rows": 1425996,
+    "date_mode": "iso_strict",
+    "full_iso_clean_rows": 1370465,
+    "full_iso_clean_symbols": 1703,
+    "liquid_panel_rows": 1182887,
+    "liquid_panel_symbols": 1688,
+    "legacy_buggy_rows": 503711,
+    "features_11": [
+      "ClOP_per",
+      "Wick_Percentage",
+      "HiLo_Percentage",
+      "delivery_vol_ratio",
+      "volatility_score",
+      "ATR_ratio",
+      "rolling_skew",
+      "rolling_vol",
+      "BB_width_pct",
+      "volume_zscore",
+      "NR7"
+    ]
+  },
+  "two_leaks_ablation": {
+    "leak_1_raw_price_level_and_random_split": {
+      "r2": 0.0114,
+      "dir_acc": 0.5155,
+      "diagnosis": "Raw price levels + rupee-diff target + random split leaks stock price magnitude and concurrent market days."
+    },
+    "leak_2_dayfirst_date_inversion_and_overlap": {
+      "r2": 0.3924,
+      "dir_acc": 0.7057,
+      "rows_after_bug": 503711,
+      "diagnosis": "Passing dayfirst=True on ISO YYYY-MM-DD strings transposed month<->day on days 1-12 and dropped days 13-31 (1.44M -> 504K rows), reversing time inside rolling windows and creating phantom R\u00b2=+0.39!"
+    },
+    "clean_iso_purged_chronological": {
+      "r2": -0.01028,
+      "dir_acc": 0.4746,
+      "rows_clean": 1182887,
+      "diagnosis": "Strict ISO parsing, scale-invariant predictors, train-only winsorisation, and 5-trading-day purge gap eliminate both leaks; OOS R\u00b2 collapses to honest near-zero efficient-market territory."
+    }
+  },
+  "walk_forward": {
+    "n_folds": 5,
+    "purge_trading_days": 5,
+    "pooled": {
+      "mean_baseline": {
+        "pooled_r2": -0.00085,
+        "pooled_rmse": 0.04157,
+        "pooled_mae": 0.02896,
+        "pooled_dir_acc": 0.5024,
+        "mean_daily_rank_ic": 0.0,
+        "annualized_ic_ir": 0.0
+      },
+      "linear_ridge": {
+        "pooled_r2": 0.00079,
+        "pooled_rmse": 0.04154,
+        "pooled_mae": 0.02899,
+        "pooled_dir_acc": 0.5045,
+        "mean_daily_rank_ic": 0.0267,
+        "annualized_ic_ir": 5.379
+      },
+      "random_forest": {
+        "pooled_r2": 0.0036,
+        "pooled_rmse": 0.04148,
+        "pooled_mae": 0.02891,
+        "pooled_dir_acc": 0.5067,
+        "mean_daily_rank_ic": 0.01744,
+        "annualized_ic_ir": 3.159
+      },
+      "xgboost": {
+        "pooled_r2": 0.00501,
+        "pooled_rmse": 0.04145,
+        "pooled_mae": 0.02889,
+        "pooled_dir_acc": 0.5071,
+        "mean_daily_rank_ic": 0.01861,
+        "annualized_ic_ir": 3.338
+      }
+    },
+    "folds": [
+      {
+        "fold": 1,
+        "train_rows": 426578,
+        "test_rows": 141763,
+        "train_end": "2022-12-27",
+        "test_start": "2023-01-04",
+        "test_end": "2023-06-20",
+        "models": {
+          "mean_baseline": {
+            "r2": -6e-05,
+            "rmse": 0.03631,
+            "dir_acc": 0.5056
+          },
+          "linear_ridge": {
+            "r2": 0.00144,
+            "rmse": 0.03628,
+            "dir_acc": 0.5124
+          },
+          "random_forest": {
+            "r2": 0.00264,
+            "rmse": 0.03626,
+            "dir_acc": 0.515
+          },
+          "xgboost": {
+            "r2": 0.00622,
+            "rmse": 0.03619,
+            "dir_acc": 0.5154
+          }
+        }
+      },
+      {
+        "fold": 2,
+        "train_rows": 567848,
+        "test_rows": 154143,
+        "train_end": "2023-06-13",
+        "test_start": "2023-06-21",
+        "test_end": "2023-12-05",
+        "models": {
+          "mean_baseline": {
+            "r2": -0.01047,
+            "rmse": 0.0393,
+            "dir_acc": 0.5455
+          },
+          "linear_ridge": {
+            "r2": -0.01127,
+            "rmse": 0.03932,
+            "dir_acc": 0.5425
+          },
+          "random_forest": {
+            "r2": -0.00972,
+            "rmse": 0.03929,
+            "dir_acc": 0.5458
+          },
+          "xgboost": {
+            "r2": -0.00971,
+            "rmse": 0.03929,
+            "dir_acc": 0.5438
+          }
+        }
+      },
+      {
+        "fold": 3,
+        "train_rows": 721727,
+        "test_rows": 153138,
+        "train_end": "2023-11-28",
+        "test_start": "2023-12-06",
+        "test_end": "2024-05-21",
+        "models": {
+          "mean_baseline": {
+            "r2": -3e-05,
+            "rmse": 0.04351,
+            "dir_acc": 0.5071
+          },
+          "linear_ridge": {
+            "r2": 0.00131,
+            "rmse": 0.04348,
+            "dir_acc": 0.5082
+          },
+          "random_forest": {
+            "r2": 0.00464,
+            "rmse": 0.04341,
+            "dir_acc": 0.5111
+          },
+          "xgboost": {
+            "r2": 0.00748,
+            "rmse": 0.04335,
+            "dir_acc": 0.5124
+          }
+        }
+      },
+      {
+        "fold": 4,
+        "train_rows": 875403,
+        "test_rows": 151723,
+        "train_end": "2024-05-14",
+        "test_start": "2024-05-22",
+        "test_end": "2024-10-30",
+        "models": {
+          "mean_baseline": {
+            "r2": -5e-05,
+            "rmse": 0.0428,
+            "dir_acc": 0.4946
+          },
+          "linear_ridge": {
+            "r2": 0.00473,
+            "rmse": 0.0427,
+            "dir_acc": 0.4953
+          },
+          "random_forest": {
+            "r2": 0.01205,
+            "rmse": 0.04254,
+            "dir_acc": 0.4981
+          },
+          "xgboost": {
+            "r2": 0.01266,
+            "rmse": 0.04253,
+            "dir_acc": 0.4987
+          }
+        }
+      },
+      {
+        "fold": 5,
+        "train_rows": 1027157,
+        "test_rows": 149208,
+        "train_end": "2024-10-23",
+        "test_start": "2024-10-31",
+        "test_end": "2025-04-22",
+        "models": {
+          "mean_baseline": {
+            "r2": -0.02085,
+            "rmse": 0.04507,
+            "dir_acc": 0.4579
+          },
+          "linear_ridge": {
+            "r2": -0.01976,
+            "rmse": 0.04505,
+            "dir_acc": 0.4633
+          },
+          "random_forest": {
+            "r2": -0.01959,
+            "rmse": 0.04505,
+            "dir_acc": 0.4626
+          },
+          "xgboost": {
+            "r2": -0.01903,
+            "rmse": 0.04503,
+            "dir_acc": 0.4646
+          }
+        }
+      }
+    ]
+  },
+  "arima_xgb_residuals": {
+    "n_trading_days": 931,
+    "train_days": 485,
+    "test_days": 326,
+    "test_window": [
+      "2023-12-21",
+      "2025-04-22"
+    ],
+    "causality_guard": "All 11 features strictly lagged by 1 trading day (X_{t-1} predicts r_t); ARIMA fitted strictly on r_{0..t-1}.",
+    "mean_baseline": {
+      "oos_r2": -0.00087,
+      "rmse_pct": 1.3729,
+      "mae_pct": 1.0103,
+      "dir_acc": 0.6012
+    },
+    "arima_1_0_1": {
+      "oos_r2": 0.01588,
+      "rmse_pct": 1.3613,
+      "mae_pct": 0.9823,
+      "dir_acc": 0.6135
+    },
+    "xgboost_direct_lag1": {
+      "oos_r2": 0.06035,
+      "rmse_pct": 1.3302,
+      "mae_pct": 0.9868,
+      "dir_acc": 0.589
+    },
+    "arima_plus_xgb_residuals": {
+      "oos_r2": 0.05888,
+      "rmse_pct": 1.3313,
+      "mae_pct": 0.9835,
+      "dir_acc": 0.592
+    }
+  },
+  "garch_1_1": {
+    "spec": "GARCH(1,1) with Student-t innovations (expanding walk-forward)",
+    "train_params": {
+      "omega": 0.16771,
+      "alpha_1": 0.315,
+      "beta_1": 0.6021,
+      "persistence_alpha_plus_beta": 0.9171,
+      "student_t_df_nu": 4.9
+    },
+    "benchmarks": {
+      "persistence_prev_day_r2": {
+        "qlike_loss": 246.0482,
+        "rmse_vol_pct": 1.0193,
+        "spearman_corr": 0.2273,
+        "high_vol_regime_auc": 0.6429
+      },
+      "rolling_20d_vol": {
+        "qlike_loss": 0.7647,
+        "rmse_vol_pct": 0.7166,
+        "spearman_corr": 0.1723,
+        "high_vol_regime_auc": 0.5982
+      },
+      "ewma_riskmetrics_094": {
+        "qlike_loss": 0.6591,
+        "rmse_vol_pct": 0.6755,
+        "spearman_corr": 0.1912,
+        "high_vol_regime_auc": 0.6068
+      },
+      "garch_1_1_student_t": {
+        "qlike_loss": 0.6397,
+        "rmse_vol_pct": 0.7043,
+        "spearman_corr": 0.3176,
+        "high_vol_regime_auc": 0.6688
+      }
+    }
+  }
+}

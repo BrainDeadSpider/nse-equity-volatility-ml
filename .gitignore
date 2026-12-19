@@ -1,0 +1,17 @@
+__pycache__/
+*.py[codz]
+.venv/
+venv/
+.env
+.pytest_cache/
+
+# Raw bhavcopy CSVs & local datasets
+*.csv
+data/
+
+# Local study/interview notes & legacy prototype scripts (kept on disk, excluded from public repo)
+PLAYBOOK_A_TO_Z.md
+*_Interview_*.pdf
+results_merged_cash_stocks.pdf
+tradingjournal.py
+tradingjournal_enhanced.py
